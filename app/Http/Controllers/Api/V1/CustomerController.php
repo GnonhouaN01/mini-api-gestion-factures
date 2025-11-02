@@ -1,19 +1,36 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Customer;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\V1\CustomerResource;
+use App\Http\Resources\V1\CustomerCollection;
+use App\Http\Filters\V1\CustomerFilter;
+use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $filter = new CustomerFilter();
+
+        $queryItems = $filter->transform($request);
+
+        if (count($queryItems) == 0) {
+
+            return new CustomerCollection(Customer::paginate());
+
+        } else {
+            $customer = Customer::where($queryItems)->paginate();
+            return new CustomerCollection($customer->appends($request->query()));
+
+        }
     }
 
     /**
@@ -27,17 +44,14 @@ class CustomerController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCustomerRequest $request)
-    {
-        //
-    }
+    public function store(StoreCustomerRequest $request) {}
 
     /**
      * Display the specified resource.
      */
     public function show(Customer $customer)
     {
-        //
+        return new CustomerResource($customer);
     }
 
     /**
